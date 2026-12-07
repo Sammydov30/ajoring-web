@@ -1,0 +1,17 @@
+# Development: runs the Next.js dev server inside a Node 20 container, so the
+# host Node version does not matter. The browser (on the host) calls the API at
+# localhost:8080, so start the backend stack first (../backend: docker compose up).
+services:
+  web:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- -H 0.0.0.0 -p 3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8080/api/v1
+      NEXT_TELEMETRY_DISABLED: "1"
+      WATCHPACK_POLLING: "true"   # reliable hot-reload on bind mounts (macOS)
+    volumes:
+      - ./:/app
+      - /app/node_modules          # keep container's node_modules, not the host's
+    ports:
+      - "3000:3000"
