@@ -45,30 +45,30 @@ function SettingsBody() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
-        <p className="mt-1 text-sm text-slate-500">Manage your account and security.</p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-fg">Settings</h1>
+        <p className="mt-1 text-sm text-muted">Manage your account and security.</p>
       </div>
 
       <Card className="p-6">
-        <h2 className="text-base font-semibold text-slate-900">Account</h2>
+        <h2 className="text-base font-semibold text-fg">Account</h2>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-slate-500">Email</dt>
-            <dd className="font-medium text-slate-900">{user?.email}</dd>
+            <dt className="text-muted">Email</dt>
+            <dd className="font-medium text-fg">{user?.email}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Phone</dt>
-            <dd className="font-medium text-slate-900">{user?.phone ?? "—"}</dd>
+            <dt className="text-muted">Phone</dt>
+            <dd className="font-medium text-fg">{user?.phone ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Roles</dt>
-            <dd className="font-medium text-slate-900">{user?.roles.join(", ")}</dd>
+            <dt className="text-muted">Roles</dt>
+            <dd className="font-medium text-fg">{user?.roles.join(", ")}</dd>
           </div>
         </dl>
       </Card>
 
       <Card className="p-6">
-        <h2 className="text-base font-semibold text-slate-900">Change password</h2>
+        <h2 className="text-base font-semibold text-fg">Change password</h2>
         <form onSubmit={onSubmit} className="mt-4 max-w-md space-y-5" noValidate>
           {error && <Alert tone="error">{error}</Alert>}
           {ok && <Alert tone="success">{ok}</Alert>}

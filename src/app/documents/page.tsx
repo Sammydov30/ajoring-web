@@ -140,14 +140,14 @@ function DocumentsBody() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">KYC documents</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-extrabold tracking-tight text-fg">KYC documents</h1>
+        <p className="mt-1 text-sm text-muted">
           Upload identity and address documents (JPEG, PNG or PDF, up to 5&nbsp;MB).
         </p>
       </div>
 
       <Card className="p-6">
-        <h2 className="text-base font-semibold text-slate-900">Upload a document</h2>
+        <h2 className="text-base font-semibold text-fg">Upload a document</h2>
         <form onSubmit={onUpload} className="mt-4 space-y-5">
           {uploadError && <Alert tone="error">{uploadError}</Alert>}
           {uploadOk && <Alert tone="success">{uploadOk}</Alert>}
@@ -168,7 +168,7 @@ function DocumentsBody() {
                 type="file"
                 accept="image/jpeg,image/png,application/pdf"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
+                className="block w-full text-sm text-muted file:mr-4 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
                 required
               />
             </Field>
@@ -180,7 +180,7 @@ function DocumentsBody() {
       </Card>
 
       <Card className="p-6">
-        <h2 className="text-base font-semibold text-slate-900">Your documents</h2>
+        <h2 className="text-base font-semibold text-fg">Your documents</h2>
         {listError && (
           <div className="mt-4">
             <Alert tone="error">{listError}</Alert>
@@ -191,16 +191,16 @@ function DocumentsBody() {
             <Spinner className="h-6 w-6 text-brand-700" />
           </div>
         ) : docs.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-500">No documents uploaded yet.</p>
+          <p className="mt-4 text-sm text-muted">No documents uploaded yet.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-slate-100">
+          <ul className="mt-4 divide-y divide-border">
             {docs.map((doc) => (
               <li key={doc.id} className="flex items-center justify-between gap-4 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-900">
-                    {TYPE_LABELS[doc.type]} · <span className="font-normal text-slate-600">{doc.originalName}</span>
+                  <p className="truncate text-sm font-medium text-fg">
+                    {TYPE_LABELS[doc.type]} · <span className="font-normal text-muted">{doc.originalName}</span>
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     {formatSize(doc.sizeBytes)} · {new Date(doc.uploadedAt).toLocaleString()}
                   </p>
                 </div>
