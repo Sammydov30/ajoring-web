@@ -505,6 +505,11 @@ export interface UnreadCountResponse {
   unread: number;
 }
 
+export interface WebPushConfig {
+  enabled: boolean;
+  publicKey: string | null;
+}
+
 export const notificationsApi = {
   list: (accessToken: string, page = 0, size = 50) =>
     request<PageResponse<NotificationResponse>>(`/notifications?page=${page}&size=${size}`, {
@@ -519,4 +524,20 @@ export const notificationsApi = {
 
   markAllRead: (accessToken: string) =>
     request<void>("/notifications/read-all", { method: "POST", accessToken }),
+
+  pushConfig: (accessToken: string) =>
+    request<WebPushConfig>("/notifications/push/config", { accessToken }),
+
+  registerPushToken: (accessToken: string, token: string) =>
+    request<void>("/notifications/push-tokens", {
+      method: "POST",
+      accessToken,
+      body: { platform: "WEB", token },
+    }),
+
+  unregisterPushToken: (accessToken: string, token: string) =>
+    request<void>(`/notifications/push-tokens?token=${encodeURIComponent(token)}`, {
+      method: "DELETE",
+      accessToken,
+    }),
 };
