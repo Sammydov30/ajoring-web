@@ -31,7 +31,7 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
 
-  /* Status hues — defined once, used by every Alert and Badge (never hard-coded
+  /* Status hues - defined once, used by every Alert and Badge (never hard-coded
      in a component). Each flips with the theme. `info` is deliberately blue, so
      it never reads as the teal brand or the emerald "success". */
   --color-success: var(--success);
@@ -81,7 +81,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Theme flip should feel deliberate, not jarring — fade the big surfaces. */
+/* Theme flip should feel deliberate, not jarring - fade the big surfaces. */
 body,
 .theme-transition {
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;

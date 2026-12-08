@@ -34,7 +34,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch {
-      // storage unavailable (private mode) — theme still applies for this session
+      // storage unavailable (private mode) - theme still applies for this session
     }
   }, [theme]);
 

@@ -5,6 +5,7 @@ import { Landmark, Plus, HandCoins, CalendarClock, XCircle } from "lucide-react"
 import { useAuth } from "@/lib/auth-context";
 import { useMemberProfile } from "@/lib/use-member";
 import { AppShell } from "@/components/AppShell";
+import { ProfileNotice } from "@/components/ProfileNotice";
 import { Alert, Badge, Button, Card, Field, IconChip, Input, Spinner, StatTile } from "@/components/ui";
 import { loansApi, type LoanResponse } from "@/lib/api";
 import { toFormError } from "@/lib/errors";
@@ -33,7 +34,10 @@ function LoansBody() {
     }
   }, [fetchList]);
 
+  // Skipped until the member has a profile, so a profile-less user never sees a
+  // 404; the ProfileNotice is shown instead.
   useEffect(() => {
+    if (!profile) return;
     let active = true;
     (async () => {
       try {
@@ -51,7 +55,7 @@ function LoansBody() {
     return () => {
       active = false;
     };
-  }, [fetchList]);
+  }, [fetchList, profile]);
 
   const kycApproved = profile?.kycStatus === "APPROVED";
   const active = loans.filter((l) => l.status === "DISBURSED");
@@ -64,7 +68,7 @@ function LoansBody() {
           <h2 className="text-2xl font-extrabold tracking-tight text-fg">Loans</h2>
           <p className="mt-1 text-sm text-muted">Apply for a loan and track your repayments.</p>
         </div>
-        {kycApproved && (
+        {profile && kycApproved && (
           <Button variant="secondary" onClick={() => setApplying((v) => !v)}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Apply for a loan
@@ -74,15 +78,21 @@ function LoansBody() {
 
       {error && <Alert tone="error">{error}</Alert>}
 
-      {profileLoaded && !kycApproved && (
-        <Alert tone="info">Your KYC must be approved before you can apply for a loan.</Alert>
-      )}
-
-      {!loaded ? (
+      {!profileLoaded ? (
         <div className="flex justify-center py-16">
           <Spinner className="h-7 w-7 text-brand-500" />
         </div>
-      ) : (
+      ) : !profile ? (
+        <ProfileNotice action="apply for a loan" />
+      ) : !kycApproved ? (
+        <Alert tone="info">Your KYC must be approved before you can apply for a loan.</Alert>
+      ) : null}
+
+      {profile && !loaded ? (
+        <div className="flex justify-center py-16">
+          <Spinner className="h-7 w-7 text-brand-500" />
+        </div>
+      ) : profile ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <StatTile icon={Landmark} label="Active loans" tone="brand">
@@ -126,7 +136,7 @@ function LoansBody() {
             </div>
           )}
         </>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -323,7 +333,7 @@ function LoanDetail({ loanId, onChanged }: { loanId: number; onChanged: () => Pr
         <Alert tone="info">Your application is awaiting review by a loan officer.</Alert>
       )}
       {loan.status === "APPROVED" && (
-        <Alert tone="success">Approved — awaiting disbursement to your savings account.</Alert>
+        <Alert tone="success">Approved - awaiting disbursement to your savings account.</Alert>
       )}
       {loan.status === "CLOSED" && <Alert tone="success">This loan is fully repaid. 🎉</Alert>}
 

@@ -2,7 +2,7 @@
 
 // Authenticated app chrome: a fixed sidebar (collapsing to an off-canvas drawer
 // on small screens) and a sticky top navbar with the section title, a theme
-// toggle and the signed-in user. Also guards its children — while auth resolves
+// toggle and the signed-in user. Also guards its children - while auth resolves
 // it shows a loader, and with no user it redirects to /login.
 
 import Link from "next/link";

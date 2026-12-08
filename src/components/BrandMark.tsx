@@ -1,5 +1,5 @@
 // Placeholder brand mark: a ring motif ("AjoRing") in the brand teal, plus the
-// wordmark. When the real logo arrives, swap the <Logo> SVG here — nothing else
+// wordmark. When the real logo arrives, swap the <Logo> SVG here - nothing else
 // in the app references the artwork directly.
 
 export function Logo({ className }: { className?: string }) {
@@ -13,7 +13,7 @@ export function Logo({ className }: { className?: string }) {
       </defs>
       {/* Outer ring */}
       <circle cx="20" cy="20" r="15" fill="none" stroke="url(#ajoring-ring)" strokeWidth="4.5" />
-      {/* Interlocking contribution arc — a cooperative "ring" of members */}
+      {/* Interlocking contribution arc - a cooperative "ring" of members */}
       <path
         d="M20 7 a13 13 0 0 1 11.3 6.5"
         fill="none"

@@ -58,7 +58,7 @@ function SettingsBody() {
           </div>
           <div>
             <dt className="text-muted">Phone</dt>
-            <dd className="font-medium text-fg">{user?.phone ?? "—"}</dd>
+            <dd className="font-medium text-fg">{user?.phone ?? "-"}</dd>
           </div>
           <div>
             <dt className="text-muted">Roles</dt>

@@ -5,7 +5,7 @@ Its own git repository, deployed independently; it talks to the AjoRing API.
 
 > This app runs in a **Node 20 container**, so the host Node version does not matter.
 
-## Run it (Docker — recommended)
+## Run it (Docker - recommended)
 
 Start the backend first (`../backend`: `docker compose up --build`), then:
 
@@ -28,10 +28,10 @@ npm run dev
 
 ## What's here
 
-- `src/lib/api.ts` — typed API client (one place that knows the wire format and error shape)
-- `src/lib/auth-context.tsx` — auth state (login / register / logout, refresh-on-401)
-- `src/app/login` — sign in / create account
-- `src/app/dashboard` — protected page showing the current user (`/me`)
+- `src/lib/api.ts` - typed API client (one place that knows the wire format and error shape)
+- `src/lib/auth-context.tsx` - auth state (login / register / logout, refresh-on-401)
+- `src/app/login` - sign in / create account
+- `src/app/dashboard` - protected page showing the current user (`/me`)
 
 Accounts, transfers and loans screens are added as those API modules land.
 

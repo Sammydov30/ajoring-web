@@ -10,7 +10,7 @@ import { Alert, Badge, Button, Card, Field, Input, Spinner, Textarea } from "@/c
 
 /**
  * The create/edit form. Keyed on the loaded profile so its initial state comes
- * from props on mount — no effect syncing required.
+ * from props on mount - no effect syncing required.
  */
 function ProfileForm({
   profile,

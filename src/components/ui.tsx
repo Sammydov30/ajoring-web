@@ -1,5 +1,5 @@
 // Shared UI primitives so every screen reads as one system and no markup is
-// repeated. Presentational only — no data or state here. All colours go through
+// repeated. Presentational only - no data or state here. All colours go through
 // the semantic theme tokens (bg/surface/border/fg/muted + brand), so every
 // component works in light and dark automatically.
 
@@ -129,7 +129,7 @@ export function Card({ className, children }: { className?: string; children: Re
   );
 }
 
-/** A tinted rounded chip holding a Lucide icon — used for stat tiles, nav, etc. */
+/** A tinted rounded chip holding a Lucide icon - used for stat tiles, nav, etc. */
 export function IconChip({
   icon: Icon,
   className,
@@ -153,7 +153,7 @@ export function IconChip({
   );
 }
 
-/** Labelled statistic with an icon — the dashboard's building block. */
+/** Labelled statistic with an icon - the dashboard's building block. */
 export function StatTile({
   icon,
   label,
@@ -178,7 +178,7 @@ export function StatTile({
 
 // --- Feedback ---
 
-// Status palette — one source of truth. Every tone maps to the theme tokens
+// Status palette - one source of truth. Every tone maps to the theme tokens
 // defined in globals.css (success/warning/danger/info), so Alert and Badge
 // share the exact same colours and `info` is always blue, never the teal brand.
 type StatusTone = "info" | "success" | "warning" | "danger" | "neutral";

@@ -60,7 +60,7 @@ export default function RegisterPage() {
             required
           />
         </Field>
-        <Field label="Phone" htmlFor="phone" hint="Optional — used for SMS alerts" error={fields.phone}>
+        <Field label="Phone" htmlFor="phone" hint="Optional - used for SMS alerts" error={fields.phone}>
           <Input
             id="phone"
             type="tel"

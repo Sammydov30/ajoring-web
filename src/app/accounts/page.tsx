@@ -16,6 +16,7 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import { useMemberProfile } from "@/lib/use-member";
 import { AppShell } from "@/components/AppShell";
+import { ProfileNotice } from "@/components/ProfileNotice";
 import { Alert, Badge, Button, Card, Field, IconChip, Input, Select, Spinner, StatTile } from "@/components/ui";
 import {
   accountsApi,
@@ -59,7 +60,10 @@ function AccountsBody() {
   }, [fetchList]);
 
   // Initial load: setState only after the await, guarded, as the house pattern.
+  // Skipped until the member has a profile, so a profile-less user never sees a
+  // 404; the ProfileNotice is shown instead.
   useEffect(() => {
+    if (!profile) return;
     let active = true;
     (async () => {
       try {
@@ -77,7 +81,7 @@ function AccountsBody() {
     return () => {
       active = false;
     };
-  }, [fetchList]);
+  }, [fetchList, profile]);
 
   const kycApproved = profile?.kycStatus === "APPROVED";
   const ownedTypes = new Set(accounts.map((a) => a.type));
@@ -92,7 +96,7 @@ function AccountsBody() {
           <h2 className="text-2xl font-extrabold tracking-tight text-fg">Accounts</h2>
           <p className="mt-1 text-sm text-muted">Your savings, shares and loan accounts.</p>
         </div>
-        {openable.length > 0 && kycApproved && (
+        {profile && openable.length > 0 && kycApproved && (
           <Button variant="secondary" onClick={() => setOpening((v) => !v)}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Open account
@@ -102,7 +106,13 @@ function AccountsBody() {
 
       {error && <Alert tone="error">{error}</Alert>}
 
-      {profileLoaded && !kycApproved && (
+      {!profileLoaded ? (
+        <div className="flex justify-center py-16">
+          <Spinner className="h-7 w-7 text-brand-500" />
+        </div>
+      ) : !profile ? (
+        <ProfileNotice action="open an account" />
+      ) : !kycApproved ? (
         <Alert tone="info">
           Your KYC must be approved before you can open an account or transact. Check your{" "}
           <a href="/dashboard" className="font-semibold underline">
@@ -110,13 +120,13 @@ function AccountsBody() {
           </a>{" "}
           for status.
         </Alert>
-      )}
+      ) : null}
 
-      {!loaded ? (
+      {profile && !loaded ? (
         <div className="flex justify-center py-16">
           <Spinner className="h-7 w-7 text-brand-500" />
         </div>
-      ) : (
+      ) : profile ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <StatTile icon={Wallet} label="Total balance" tone="brand">
@@ -164,7 +174,7 @@ function AccountsBody() {
             <AccountDetail account={selected} onTransferDone={load} />
           )}
         </>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -392,7 +402,7 @@ function Statement({ accountId }: { accountId: number }) {
     [authFetch, accountId],
   );
 
-  // Page navigation (from the Prev/Next handlers) — setState in a handler is fine.
+  // Page navigation (from the Prev/Next handlers) - setState in a handler is fine.
   const go = useCallback(
     async (p: number) => {
       setLoading(true);
@@ -473,7 +483,7 @@ function Statement({ accountId }: { accountId: number }) {
                 </div>
                 <div className="text-right">
                   <p className={`tabular text-sm font-bold ${credit ? "text-emerald-600 dark:text-emerald-400" : "text-fg"}`}>
-                    {credit ? "+" : "−"}
+                    {credit ? "+" : "-"}
                     {naira(l.amount)}
                   </p>
                   <p className="tabular text-xs text-muted">{naira(l.balanceAfter)}</p>

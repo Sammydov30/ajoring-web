@@ -20,7 +20,7 @@ function KycCallout({ profile }: { profile: MemberResponse | null }) {
     );
   }
   if (profile.kycStatus === "APPROVED") {
-    return <Alert tone="success">Your KYC is approved — your account is fully active.</Alert>;
+    return <Alert tone="success">Your KYC is approved - your account is fully active.</Alert>;
   }
   if (profile.kycStatus === "REJECTED") {
     return (
@@ -79,10 +79,10 @@ function DashboardBody() {
 
           <div className="grid gap-4 sm:grid-cols-3">
             <StatTile icon={Hash} label="Member no." tone="brand">
-              <span className="tabular">{profile?.memberNo ?? "—"}</span>
+              <span className="tabular">{profile?.memberNo ?? "-"}</span>
             </StatTile>
             <StatTile icon={ShieldCheck} label="Account" tone="emerald">
-              <Badge value={user?.status ?? "—"} />
+              <Badge value={user?.status ?? "-"} />
             </StatTile>
             <StatTile
               icon={BadgeCheck}

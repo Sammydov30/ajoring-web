@@ -224,7 +224,7 @@ export const kycApi = {
   },
 };
 
-// --- Accounts & ledger (milestones 3–4) ---
+// --- Accounts & ledger (milestones 3-4) ---
 
 export type AccountType = "SAVINGS" | "SHARES" | "LOAN";
 export type AccountStatus = "ACTIVE" | "FROZEN" | "CLOSED";
