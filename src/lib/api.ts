@@ -439,3 +439,46 @@ export const withdrawalsApi = {
   cancel: (accessToken: string, id: number) =>
     request<WithdrawalResponse>(`/withdrawals/${id}/cancel`, { method: "POST", accessToken }),
 };
+
+// --- Funding (payment-gateway top-ups) ---
+
+export type GatewayName = "PAYSTACK" | "FLUTTERWAVE" | "MONNIFY";
+export type FundingStatus = "PENDING" | "SUCCESS" | "FAILED";
+
+export interface SettingFlags {
+  fundingEnabled: boolean;
+  activeGateway: string;
+  withdrawalApprovalRequired: boolean;
+}
+
+export interface FundingInitResponse {
+  reference: string;
+  gateway: GatewayName;
+  authorizationUrl: string;
+}
+
+export interface FundingResponse {
+  id: number;
+  reference: string;
+  gateway: GatewayName;
+  accountId: number;
+  amount: number;
+  status: FundingStatus;
+  transferReference: string | null;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export const fundingApi = {
+  flags: (accessToken: string) => request<SettingFlags>("/settings/flags", { accessToken }),
+
+  initialize: (accessToken: string, accountId: number, amount: number) =>
+    request<FundingInitResponse>("/payments/fund", {
+      method: "POST",
+      accessToken,
+      body: { accountId, amount },
+    }),
+
+  listMine: (accessToken: string, page = 0, size = 50) =>
+    request<PageResponse<FundingResponse>>(`/payments?page=${page}&size=${size}`, { accessToken }),
+};
