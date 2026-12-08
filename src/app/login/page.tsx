@@ -8,6 +8,7 @@ import { toFormError } from "@/lib/errors";
 import { AuthLayout } from "@/components/AuthLayout";
 import { Alert, Button, Field, Input } from "@/components/ui";
 import { PasswordInput } from "@/components/PasswordInput";
+import { GoogleButton } from "@/components/GoogleButton";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -72,6 +73,7 @@ export default function LoginPage() {
         <Button type="submit" loading={submitting} className="w-full">
           Sign in
         </Button>
+        <GoogleButton onSuccess={() => router.replace("/dashboard")} />
       </form>
     </AuthLayout>
   );

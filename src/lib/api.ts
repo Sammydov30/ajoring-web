@@ -23,6 +23,11 @@ export interface UserResponse {
   createdAt: string;
 }
 
+export interface GoogleConfig {
+  enabled: boolean;
+  clientId: string | null;
+}
+
 export type KycStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 export const KYC_DOCUMENT_TYPES = [
@@ -138,6 +143,11 @@ export const authApi = {
 
   login: (email: string, password: string) =>
     request<TokenResponse>("/auth/login", { method: "POST", body: { email, password } }),
+
+  googleConfig: () => request<GoogleConfig>("/auth/google/config"),
+
+  google: (idToken: string) =>
+    request<TokenResponse>("/auth/google", { method: "POST", body: { idToken } }),
 
   refresh: (refreshToken: string) =>
     request<TokenResponse>("/auth/refresh", { method: "POST", body: { refreshToken } }),
