@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { toFormError } from "@/lib/errors";
 import { AuthLayout } from "@/components/AuthLayout";
 import { Alert, Button, Field, Input } from "@/components/ui";
+import { PasswordInput } from "@/components/PasswordInput";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -55,9 +56,8 @@ export default function LoginPage() {
           />
         </Field>
         <Field label="Password" htmlFor="password">
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

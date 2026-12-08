@@ -6,7 +6,8 @@ import { Suspense, useState, type FormEvent } from "react";
 import { authApi } from "@/lib/api";
 import { toFormError } from "@/lib/errors";
 import { AuthLayout } from "@/components/AuthLayout";
-import { Alert, Button, Field, Input, PageLoader } from "@/components/ui";
+import { Alert, Button, Field, PageLoader } from "@/components/ui";
+import { PasswordInput } from "@/components/PasswordInput";
 
 function ResetForm() {
   const token = useSearchParams().get("token") ?? "";
@@ -74,9 +75,8 @@ function ResetForm() {
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
         {error && <Alert tone="error">{error}</Alert>}
         <Field label="New password" htmlFor="password" hint="At least 8 characters" error={fields.newPassword}>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -85,9 +85,8 @@ function ResetForm() {
           />
         </Field>
         <Field label="Confirm new password" htmlFor="confirm" error={fields.confirm}>
-          <Input
+          <PasswordInput
             id="confirm"
-            type="password"
             autoComplete="new-password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}

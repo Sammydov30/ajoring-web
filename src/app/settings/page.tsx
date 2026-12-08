@@ -5,7 +5,8 @@ import { authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { toFormError } from "@/lib/errors";
 import { AppShell } from "@/components/AppShell";
-import { Alert, Button, Card, Field, Input } from "@/components/ui";
+import { Alert, Button, Card, Field } from "@/components/ui";
+import { PasswordInput } from "@/components/PasswordInput";
 
 function SettingsBody() {
   const { user, authFetch } = useAuth();
@@ -73,9 +74,8 @@ function SettingsBody() {
           {error && <Alert tone="error">{error}</Alert>}
           {ok && <Alert tone="success">{ok}</Alert>}
           <Field label="Current password" htmlFor="current" error={fields.currentPassword}>
-            <Input
+            <PasswordInput
               id="current"
-              type="password"
               autoComplete="current-password"
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
@@ -84,9 +84,8 @@ function SettingsBody() {
             />
           </Field>
           <Field label="New password" htmlFor="next" hint="At least 8 characters" error={fields.newPassword}>
-            <Input
+            <PasswordInput
               id="next"
-              type="password"
               autoComplete="new-password"
               value={next}
               onChange={(e) => setNext(e.target.value)}
@@ -95,9 +94,8 @@ function SettingsBody() {
             />
           </Field>
           <Field label="Confirm new password" htmlFor="confirm" error={fields.confirm}>
-            <Input
+            <PasswordInput
               id="confirm"
-              type="password"
               autoComplete="new-password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}

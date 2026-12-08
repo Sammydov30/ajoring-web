@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { toFormError } from "@/lib/errors";
 import { AuthLayout } from "@/components/AuthLayout";
 import { Alert, Button, Field, Input } from "@/components/ui";
+import { PasswordInput } from "@/components/PasswordInput";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -72,9 +73,8 @@ export default function RegisterPage() {
           />
         </Field>
         <Field label="Password" htmlFor="password" hint="At least 8 characters" error={fields.password}>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
