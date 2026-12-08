@@ -10,7 +10,14 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import {
+  ChevronDown,
+  Info,
+  CheckCircle2,
+  AlertTriangle,
+  AlertCircle,
+  type LucideIcon,
+} from "lucide-react";
 
 function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -171,47 +178,72 @@ export function StatTile({
 
 // --- Feedback ---
 
-type AlertTone = "error" | "success" | "info";
+// Status palette — one source of truth. Every tone maps to the theme tokens
+// defined in globals.css (success/warning/danger/info), so Alert and Badge
+// share the exact same colours and `info` is always blue, never the teal brand.
+type StatusTone = "info" | "success" | "warning" | "danger" | "neutral";
 
-const ALERT_TONES: Record<AlertTone, string> = {
-  error: "border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-200",
-  success: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200",
-  info: "border-brand-500/25 bg-brand-500/10 text-brand-800 dark:text-brand-100",
+const TONE_TEXT: Record<StatusTone, string> = {
+  info: "text-info",
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  neutral: "text-muted",
+};
+
+// --- Alert: a notification. Carries an icon so it reads as an alert, distinct
+// from inline body text; each tone has its own hue and glyph. ---
+
+type AlertTone = "error" | "success" | "info" | "warning";
+
+const ALERT_META: Record<AlertTone, { tone: StatusTone; border: string; bg: string; Icon: LucideIcon }> = {
+  info: { tone: "info", border: "border-info/30", bg: "bg-info/10", Icon: Info },
+  success: { tone: "success", border: "border-success/30", bg: "bg-success/10", Icon: CheckCircle2 },
+  warning: { tone: "warning", border: "border-warning/30", bg: "bg-warning/10", Icon: AlertTriangle },
+  error: { tone: "danger", border: "border-danger/30", bg: "bg-danger/10", Icon: AlertCircle },
 };
 
 export function Alert({ tone = "info", children }: { tone?: AlertTone; children: ReactNode }) {
+  const { tone: status, border, bg, Icon } = ALERT_META[tone];
   return (
-    <div className={cx("rounded-xl border px-4 py-3 text-sm", ALERT_TONES[tone])} role="alert">
-      {children}
+    <div className={cx("flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm", border, bg, TONE_TEXT[status])} role="alert">
+      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
 
-const BADGE_TONES: Record<string, string> = {
-  // KYC / account
-  PENDING: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  APPROVED: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  REJECTED: "bg-red-500/15 text-red-700 dark:text-red-300",
-  ACTIVE: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  FROZEN: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  CLOSED: "bg-surface-2 text-muted",
-  // loans
-  APPLIED: "bg-brand-500/15 text-brand-700 dark:text-brand-300",
-  DISBURSED: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  CANCELLED: "bg-surface-2 text-muted",
-  // installments
-  PARTIAL: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  PAID: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  DEFAULT: "bg-surface-2 text-muted",
+// --- Badge: a compact status pill. Uses the same status palette. ---
+
+const BADGE_TONE: Record<string, StatusTone> = {
+  PENDING: "warning",
+  APPROVED: "success",
+  REJECTED: "danger",
+  ACTIVE: "success",
+  FROZEN: "warning",
+  CLOSED: "neutral",
+  APPLIED: "info",
+  DISBURSED: "success",
+  CANCELLED: "neutral",
+  PARTIAL: "warning",
+  PAID: "success",
+};
+
+const BADGE_CLASS: Record<StatusTone, string> = {
+  info: "bg-info/15 text-info",
+  success: "bg-success/15 text-success",
+  warning: "bg-warning/15 text-warning",
+  danger: "bg-danger/15 text-danger",
+  neutral: "bg-surface-2 text-muted",
 };
 
 export function Badge({ value }: { value: string }) {
-  const tone = BADGE_TONES[value] ?? BADGE_TONES.DEFAULT;
+  const cls = BADGE_CLASS[BADGE_TONE[value] ?? "neutral"];
   return (
     <span
       className={cx(
         "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide",
-        tone,
+        cls,
       )}
     >
       {value}
