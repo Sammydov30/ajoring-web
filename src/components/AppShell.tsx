@@ -13,6 +13,7 @@ import {
   Wallet,
   Landmark,
   Receipt,
+  Banknote,
   UserRound,
   FileText,
   Settings,
@@ -28,7 +29,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { PageLoader } from "@/components/ui";
 
 interface NavItem {
-  href: "/dashboard" | "/accounts" | "/loans" | "/transactions" | "/profile" | "/documents" | "/settings";
+  href: "/dashboard" | "/accounts" | "/loans" | "/transactions" | "/withdrawals" | "/profile" | "/documents" | "/settings";
   label: string;
   icon: LucideIcon;
 }
@@ -38,6 +39,7 @@ const NAV: NavItem[] = [
   { href: "/accounts", label: "Accounts", icon: Wallet },
   { href: "/loans", label: "Loans", icon: Landmark },
   { href: "/transactions", label: "Transactions", icon: Receipt },
+  { href: "/withdrawals", label: "Withdrawals", icon: Banknote },
   { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/documents", label: "Documents", icon: FileText },
   { href: "/settings", label: "Settings", icon: Settings },

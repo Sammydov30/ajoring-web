@@ -394,3 +394,48 @@ export const loansApi = {
       idempotencyKey,
     }),
 };
+
+// --- Withdrawals (request & approval workflow) ---
+
+export type WithdrawalStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+
+export interface WithdrawalResponse {
+  id: number;
+  requestNo: string;
+  memberId: number;
+  accountId: number;
+  accountNo: string | null;
+  amount: number;
+  narration: string | null;
+  status: WithdrawalStatus;
+  autoApproved: boolean;
+  transferReference: string | null;
+  rejectionReason: string | null;
+  decidedBy: number | null;
+  decidedAt: string | null;
+  createdAt: string;
+}
+
+export interface CreateWithdrawalInput {
+  accountId: number;
+  amount: number;
+  narration?: string | null;
+}
+
+export const withdrawalsApi = {
+  listMine: (accessToken: string, page = 0, size = 50) =>
+    request<PageResponse<WithdrawalResponse>>(`/withdrawals?page=${page}&size=${size}`, {
+      accessToken,
+    }),
+
+  request: (accessToken: string, input: CreateWithdrawalInput, idempotencyKey: string) =>
+    request<WithdrawalResponse>("/withdrawals", {
+      method: "POST",
+      accessToken,
+      body: input,
+      idempotencyKey,
+    }),
+
+  cancel: (accessToken: string, id: number) =>
+    request<WithdrawalResponse>(`/withdrawals/${id}/cancel`, { method: "POST", accessToken }),
+};
