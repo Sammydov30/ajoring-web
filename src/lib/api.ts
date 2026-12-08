@@ -268,6 +268,19 @@ export interface TransactionReceipt {
   postedAt: string;
 }
 
+/** A line of the member's combined transaction history, labelled with its account. */
+export interface TransactionLine {
+  accountNo: string;
+  accountType: AccountType;
+  reference: string;
+  type: TransferType;
+  direction: LedgerDirection;
+  amount: number;
+  balanceAfter: number;
+  narration: string | null;
+  postedAt: string;
+}
+
 export interface TransferInput {
   toAccountNo: string;
   amount: number;
@@ -294,6 +307,11 @@ export const accountsApi = {
 
   statement: (accessToken: string, id: number, page = 0, size = 20) =>
     request<PageResponse<StatementLine>>(`/accounts/${id}/statement?page=${page}&size=${size}`, {
+      accessToken,
+    }),
+
+  transactions: (accessToken: string, page = 0, size = 20) =>
+    request<PageResponse<TransactionLine>>(`/accounts/transactions?page=${page}&size=${size}`, {
       accessToken,
     }),
 

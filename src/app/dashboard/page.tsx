@@ -1,12 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { Hash, ShieldCheck, BadgeCheck, Wallet, Landmark, FileText, ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Hash, ShieldCheck, BadgeCheck, Wallet, Landmark, FileText, Receipt, ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useMemberProfile } from "@/lib/use-member";
 import { AppShell } from "@/components/AppShell";
+import { TransactionList } from "@/components/TransactionList";
 import { Alert, Badge, Card, Spinner, StatTile } from "@/components/ui";
-import type { MemberResponse } from "@/lib/api";
+import { accountsApi, type MemberResponse, type TransactionLine } from "@/lib/api";
+
+function RecentActivity({ profile }: { profile: MemberResponse | null }) {
+  const { authFetch } = useAuth();
+  const [lines, setLines] = useState<TransactionLine[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    let active = true;
+    (async () => {
+      try {
+        const res = await authFetch((t) => accountsApi.transactions(t, 0, 5));
+        if (active) setLines(res.content);
+      } catch {
+        // A dashboard widget stays quiet on error; the Transactions page surfaces it.
+      } finally {
+        if (active) setLoaded(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [authFetch, profile]);
+
+  if (!profile || !loaded || lines.length === 0) return null;
+
+  return (
+    <Card className="px-5 py-4">
+      <div className="flex items-center justify-between">
+        <h3 className="flex items-center gap-2 text-base font-bold text-fg">
+          <Receipt className="h-4 w-4 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+          Recent activity
+        </h3>
+        <Link href="/transactions" className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-300">
+          View all
+        </Link>
+      </div>
+      <div className="mt-1">
+        <TransactionList lines={lines} />
+      </div>
+    </Card>
+  );
+}
 
 function KycCallout({ profile }: { profile: MemberResponse | null }) {
   if (!profile) {
@@ -116,6 +161,8 @@ function DashboardBody() {
               ))}
             </div>
           </Card>
+
+          <RecentActivity profile={profile} />
         </>
       )}
     </div>
