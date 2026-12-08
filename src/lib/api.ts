@@ -88,6 +88,8 @@ interface RequestOptions {
   method?: string;
   body?: unknown;
   accessToken?: string | null;
+  /** Sent as the Idempotency-Key header so a retried write runs exactly once. */
+  idempotencyKey?: string;
 }
 
 async function parseError(response: Response, data: unknown): Promise<never> {
@@ -101,11 +103,12 @@ async function parseError(response: Response, data: unknown): Promise<never> {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, accessToken } = options;
+  const { method = "GET", body, accessToken, idempotencyKey } = options;
 
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`;
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
 
   let response: Response;
   try {
@@ -219,4 +222,157 @@ export const kycApi = {
     }
     return response.blob();
   },
+};
+
+// --- Accounts & ledger (milestones 3–4) ---
+
+export type AccountType = "SAVINGS" | "SHARES" | "LOAN";
+export type AccountStatus = "ACTIVE" | "FROZEN" | "CLOSED";
+export type LedgerDirection = "DEBIT" | "CREDIT";
+export type TransferType =
+  | "DEPOSIT"
+  | "WITHDRAWAL"
+  | "TRANSFER"
+  | "LOAN_DISBURSEMENT"
+  | "REPAYMENT"
+  | "REVERSAL";
+
+/** The account types a member may open for themselves. */
+export const OPENABLE_ACCOUNT_TYPES = ["SAVINGS", "SHARES"] as const;
+
+export interface AccountResponse {
+  id: number;
+  accountNo: string;
+  type: AccountType;
+  currency: string;
+  balance: number;
+  status: AccountStatus;
+  createdAt: string;
+}
+
+export interface StatementLine {
+  reference: string;
+  type: TransferType;
+  direction: LedgerDirection;
+  amount: number;
+  balanceAfter: number;
+  narration: string | null;
+  postedAt: string;
+}
+
+export interface TransactionReceipt {
+  reference: string;
+  type: TransferType;
+  amount: number;
+  balance: number;
+  postedAt: string;
+}
+
+export interface TransferInput {
+  toAccountNo: string;
+  amount: number;
+  narration?: string | null;
+}
+
+export interface PageResponse<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+export const accountsApi = {
+  list: (accessToken: string) =>
+    request<PageResponse<AccountResponse>>("/accounts", { accessToken }),
+
+  open: (accessToken: string, type: (typeof OPENABLE_ACCOUNT_TYPES)[number]) =>
+    request<AccountResponse>("/accounts", { method: "POST", accessToken, body: { type } }),
+
+  get: (accessToken: string, id: number) =>
+    request<AccountResponse>(`/accounts/${id}`, { accessToken }),
+
+  statement: (accessToken: string, id: number, page = 0, size = 20) =>
+    request<PageResponse<StatementLine>>(`/accounts/${id}/statement?page=${page}&size=${size}`, {
+      accessToken,
+    }),
+
+  transfer: (accessToken: string, id: number, input: TransferInput, idempotencyKey: string) =>
+    request<TransactionReceipt>(`/accounts/${id}/transfer`, {
+      method: "POST",
+      accessToken,
+      body: input,
+      idempotencyKey,
+    }),
+};
+
+// --- Loans (milestone 5) ---
+
+export type LoanStatus =
+  | "APPLIED"
+  | "APPROVED"
+  | "REJECTED"
+  | "CANCELLED"
+  | "DISBURSED"
+  | "CLOSED";
+export type InstallmentStatus = "PENDING" | "PARTIAL" | "PAID";
+
+export interface LoanInstallment {
+  installmentNo: number;
+  dueDate: string;
+  principalDue: number;
+  interestDue: number;
+  principalPaid: number;
+  interestPaid: number;
+  status: InstallmentStatus;
+}
+
+export interface LoanResponse {
+  id: number;
+  loanNo: string;
+  memberId: number;
+  accountId: number | null;
+  principal: number;
+  annualRatePercent: number;
+  termMonths: number;
+  interestMethod: string;
+  purpose: string | null;
+  status: LoanStatus;
+  totalInterest: number;
+  outstandingPrincipal: number;
+  outstandingInterest: number;
+  totalOutstanding: number;
+  rejectionReason: string | null;
+  disbursedAt: string | null;
+  closedAt: string | null;
+  createdAt: string;
+  schedule: LoanInstallment[];
+}
+
+export interface ApplyLoanInput {
+  principal: number;
+  termMonths: number;
+  purpose?: string | null;
+}
+
+export const loansApi = {
+  listMine: (accessToken: string, page = 0, size = 50) =>
+    request<PageResponse<LoanResponse>>(`/loans?page=${page}&size=${size}`, { accessToken }),
+
+  get: (accessToken: string, id: number) =>
+    request<LoanResponse>(`/loans/${id}`, { accessToken }),
+
+  apply: (accessToken: string, input: ApplyLoanInput) =>
+    request<LoanResponse>("/loans", { method: "POST", accessToken, body: input }),
+
+  cancel: (accessToken: string, id: number) =>
+    request<LoanResponse>(`/loans/${id}/cancel`, { method: "POST", accessToken }),
+
+  repay: (accessToken: string, id: number, amount: number, idempotencyKey: string) =>
+    request<LoanResponse>(`/loans/${id}/repay`, {
+      method: "POST",
+      accessToken,
+      body: { amount },
+      idempotencyKey,
+    }),
 };

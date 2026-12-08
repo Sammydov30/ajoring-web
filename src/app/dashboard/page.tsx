@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Hash, ShieldCheck, BadgeCheck, UserRound, FileText, KeyRound, ArrowRight } from "lucide-react";
+import { Hash, ShieldCheck, BadgeCheck, Wallet, Landmark, FileText, ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useMemberProfile } from "@/lib/use-member";
 import { AppShell } from "@/components/AppShell";
@@ -50,9 +50,9 @@ function KycCallout({ profile }: { profile: MemberResponse | null }) {
 }
 
 const ACTIONS = [
-  { href: "/profile" as const, icon: UserRound, label: "Edit profile", desc: "Keep your details current" },
+  { href: "/accounts" as const, icon: Wallet, label: "Accounts & transfers", desc: "View balances, send money" },
+  { href: "/loans" as const, icon: Landmark, label: "Loans", desc: "Apply and track repayments" },
   { href: "/documents" as const, icon: FileText, label: "Manage documents", desc: "Upload your KYC files" },
-  { href: "/settings" as const, icon: KeyRound, label: "Change password", desc: "Secure your account" },
 ];
 
 function DashboardBody() {

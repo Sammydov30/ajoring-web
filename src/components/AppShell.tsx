@@ -10,6 +10,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
+  Wallet,
+  Landmark,
   UserRound,
   FileText,
   Settings,
@@ -25,13 +27,15 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { PageLoader } from "@/components/ui";
 
 interface NavItem {
-  href: "/dashboard" | "/profile" | "/documents" | "/settings";
+  href: "/dashboard" | "/accounts" | "/loans" | "/profile" | "/documents" | "/settings";
   label: string;
   icon: LucideIcon;
 }
 
 const NAV: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/accounts", label: "Accounts", icon: Wallet },
+  { href: "/loans", label: "Loans", icon: Landmark },
   { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/documents", label: "Documents", icon: FileText },
   { href: "/settings", label: "Settings", icon: Settings },

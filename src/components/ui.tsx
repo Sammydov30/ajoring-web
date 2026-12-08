@@ -188,10 +188,20 @@ export function Alert({ tone = "info", children }: { tone?: AlertTone; children:
 }
 
 const BADGE_TONES: Record<string, string> = {
+  // KYC / account
   PENDING: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
   APPROVED: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   REJECTED: "bg-red-500/15 text-red-700 dark:text-red-300",
   ACTIVE: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  FROZEN: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  CLOSED: "bg-surface-2 text-muted",
+  // loans
+  APPLIED: "bg-brand-500/15 text-brand-700 dark:text-brand-300",
+  DISBURSED: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  CANCELLED: "bg-surface-2 text-muted",
+  // installments
+  PARTIAL: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  PAID: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   DEFAULT: "bg-surface-2 text-muted",
 };
 
