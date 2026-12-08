@@ -25,6 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { notificationsApi } from "@/lib/api";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PageLoader } from "@/components/ui";
@@ -98,6 +99,46 @@ function UserCard({ email, onSignOut }: { email: string; onSignOut: () => void }
         <LogOut className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
+  );
+}
+
+// Bell with a live unread badge. Polls the unread count and refreshes whenever
+// the route changes (e.g. after visiting /notifications and marking read).
+function NotificationBell({ pathname }: { pathname: string }) {
+  const { authFetch } = useAuth();
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const { unread } = await authFetch((t) => notificationsApi.unreadCount(t));
+        if (active) setUnread(unread);
+      } catch {
+        /* silent - the badge is non-critical chrome */
+      }
+    };
+    void refresh();
+    const id = window.setInterval(() => void refresh(), 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, [authFetch, pathname]);
+
+  return (
+    <Link
+      href="/notifications"
+      aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+      className="relative rounded-xl border border-border bg-surface p-2.5 text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+    >
+      <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
+      {unread > 0 && (
+        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">
+          {unread > 9 ? "9+" : unread}
+        </span>
+      )}
+    </Link>
   );
 }
 
@@ -177,13 +218,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
           <h1 className="text-base font-bold text-fg">{section}</h1>
           <div className="ml-auto flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Notifications"
-              className="relative rounded-xl border border-border bg-surface p-2.5 text-muted transition-colors hover:bg-surface-2 hover:text-fg"
-            >
-              <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
-            </button>
+            <NotificationBell pathname={pathname} />
             <ThemeToggle />
             <span className="ml-1 hidden h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white sm:flex">
               {initials(user.email)}

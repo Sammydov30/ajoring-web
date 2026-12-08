@@ -482,3 +482,41 @@ export const fundingApi = {
   listMine: (accessToken: string, page = 0, size = 50) =>
     request<PageResponse<FundingResponse>>(`/payments?page=${page}&size=${size}`, { accessToken }),
 };
+
+// --- Notifications (in-app feed) ---
+
+export type NotificationCategory =
+  | "SYSTEM"
+  | "ANNOUNCEMENT"
+  | "ACCOUNT"
+  | "TRANSACTION"
+  | "LOAN";
+
+export interface NotificationResponse {
+  id: number;
+  title: string;
+  body: string;
+  category: NotificationCategory;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface UnreadCountResponse {
+  unread: number;
+}
+
+export const notificationsApi = {
+  list: (accessToken: string, page = 0, size = 50) =>
+    request<PageResponse<NotificationResponse>>(`/notifications?page=${page}&size=${size}`, {
+      accessToken,
+    }),
+
+  unreadCount: (accessToken: string) =>
+    request<UnreadCountResponse>("/notifications/unread-count", { accessToken }),
+
+  markRead: (accessToken: string, id: number) =>
+    request<NotificationResponse>(`/notifications/${id}/read`, { method: "POST", accessToken }),
+
+  markAllRead: (accessToken: string) =>
+    request<void>("/notifications/read-all", { method: "POST", accessToken }),
+};
