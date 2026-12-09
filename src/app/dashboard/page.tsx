@@ -8,7 +8,80 @@ import { useMemberProfile } from "@/lib/use-member";
 import { AppShell } from "@/components/AppShell";
 import { TransactionList } from "@/components/TransactionList";
 import { Alert, Badge, Card, Spinner, StatTile } from "@/components/ui";
-import { accountsApi, type MemberResponse, type TransactionLine } from "@/lib/api";
+import { accountsApi, loansApi, type MemberResponse, type TransactionLine } from "@/lib/api";
+import { naira } from "@/lib/format";
+
+function BalanceCard({ profile }: { profile: MemberResponse | null }) {
+  const { authFetch } = useAuth();
+  const [savings, setSavings] = useState<number | null>(null);
+  const [outstanding, setOutstanding] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    let active = true;
+    (async () => {
+      try {
+        const [accts, loans] = await Promise.all([
+          authFetch((t) => accountsApi.list(t)),
+          authFetch((t) => loansApi.listMine(t, 0, 100)),
+        ]);
+        if (!active) return;
+        // Savings + shares are the member's own money; the loan account is the bank's.
+        const own = accts.content
+          .filter((a) => a.type !== "LOAN")
+          .reduce((sum, a) => sum + a.balance, 0);
+        const owed = loans.content
+          .filter((l) => l.status === "DISBURSED")
+          .reduce((sum, l) => sum + l.totalOutstanding, 0);
+        setSavings(own);
+        setOutstanding(owed);
+      } catch {
+        // Hero widget stays quiet on error; the Accounts page surfaces it.
+      } finally {
+        if (active) setLoaded(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [authFetch, profile]);
+
+  if (!profile) return null;
+
+  return (
+    <Card className="overflow-hidden border-0 bg-gradient-to-br from-brand-600 to-brand-700 p-6 text-white shadow-lg shadow-brand-600/20">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-white/80">Total balance</p>
+          {!loaded ? (
+            <div className="mt-2 h-9 w-40 animate-pulse rounded-lg bg-white/20" />
+          ) : (
+            <p className="tabular mt-1 text-3xl font-extrabold tracking-tight">{naira(savings ?? 0)}</p>
+          )}
+          <p className="mt-1 text-xs text-white/70">Savings &amp; shares across your accounts</p>
+        </div>
+        <Link
+          href="/accounts"
+          className="shrink-0 cursor-pointer rounded-xl bg-white/15 px-3 py-2 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/25"
+        >
+          Accounts
+        </Link>
+      </div>
+      {loaded && outstanding > 0 && (
+        <div className="mt-5 flex items-center justify-between border-t border-white/20 pt-4">
+          <span className="flex items-center gap-2 text-sm font-medium text-white/85">
+            <Landmark className="h-4 w-4" aria-hidden="true" />
+            Outstanding loan
+          </span>
+          <Link href="/loans" className="tabular cursor-pointer text-lg font-bold text-white hover:underline">
+            {naira(outstanding)}
+          </Link>
+        </div>
+      )}
+    </Card>
+  );
+}
 
 function RecentActivity({ profile }: { profile: MemberResponse | null }) {
   const { authFetch } = useAuth();
@@ -121,6 +194,8 @@ function DashboardBody() {
       ) : (
         <>
           <KycCallout profile={profile} />
+
+          <BalanceCard profile={profile} />
 
           <div className="grid gap-4 sm:grid-cols-3">
             <StatTile icon={Hash} label="Member no." tone="brand">

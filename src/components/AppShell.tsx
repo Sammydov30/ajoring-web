@@ -220,9 +220,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell pathname={pathname} />
             <ThemeToggle />
-            <span className="ml-1 hidden h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white sm:flex">
+            <Link
+              href="/profile"
+              aria-label="Your profile"
+              title={user.email}
+              aria-current={pathname === "/profile" ? "page" : undefined}
+              className="ml-1 hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white ring-offset-2 ring-offset-bg transition-shadow hover:ring-2 hover:ring-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:flex"
+            >
               {initials(user.email)}
-            </span>
+            </Link>
           </div>
         </header>
 
