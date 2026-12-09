@@ -7,7 +7,8 @@ import { useMemberProfile } from "@/lib/use-member";
 import { AppShell } from "@/components/AppShell";
 import { ProfileNotice } from "@/components/ProfileNotice";
 import { Alert, Badge, Button, Card, Field, IconChip, Input, Spinner, StatTile } from "@/components/ui";
-import { loansApi, type LoanResponse } from "@/lib/api";
+import Link from "next/link";
+import { accountsApi, loansApi, type LoanResponse } from "@/lib/api";
 import { toFormError } from "@/lib/errors";
 import { naira, shortDate } from "@/lib/format";
 
@@ -407,7 +408,30 @@ function RepayForm({ loanId, max, onDone }: { loanId: number; max: number; onDon
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savings, setSavings] = useState<number | null>(null);
   const idemRef = useRef<string | null>(null);
+
+  const fetchSavings = useCallback(async () => {
+    const accts = await authFetch((t) => accountsApi.list(t));
+    return accts.content
+      .filter((a) => a.type === "SAVINGS")
+      .reduce((sum, a) => sum + a.balance, 0);
+  }, [authFetch]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const bal = await fetchSavings();
+        if (active) setSavings(bal);
+      } catch {
+        // Non-blocking: the repayment itself still reports insufficient funds.
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [fetchSavings]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -418,13 +442,17 @@ function RepayForm({ loanId, max, onDone }: { loanId: number; max: number; onDon
       await authFetch((t) => loansApi.repay(t, loanId, Number(amount), idemRef.current as string));
       idemRef.current = null;
       setAmount("");
-      await onDone();
+      const [, bal] = await Promise.all([onDone(), fetchSavings().catch(() => null)]);
+      if (bal != null) setSavings(bal);
     } catch (err) {
       setError(toFormError(err).message);
     } finally {
       setBusy(false);
     }
   };
+
+  const entered = Number(amount);
+  const shortfall = savings != null && entered > 0 && entered > savings;
 
   return (
     <Card className="p-5">
@@ -435,6 +463,21 @@ function RepayForm({ loanId, max, onDone }: { loanId: number; max: number; onDon
       <p className="mt-1 text-xs text-muted">
         Paid from your savings account. Interest is cleared first, then principal.
       </p>
+      <div className="mt-3 flex items-center justify-between rounded-xl bg-surface-2/60 px-3 py-2 text-sm">
+        <span className="text-muted">Savings balance</span>
+        <span className="tabular font-bold text-fg">{savings == null ? "—" : naira(savings)}</span>
+      </div>
+      {savings === 0 && (
+        <div className="mt-2">
+          <Alert tone="info">
+            Your savings balance is ₦0.{" "}
+            <Link href="/funding" className="font-semibold underline">
+              Add money
+            </Link>{" "}
+            to your savings first, then repay.
+          </Alert>
+        </div>
+      )}
       <form onSubmit={submit} className="mt-3 flex flex-wrap items-end gap-3">
         <div className="min-w-44 flex-1">
           <Field label="Amount (₦)" htmlFor="repay-amt" hint={`Outstanding ${naira(max)}`}>
@@ -451,13 +494,18 @@ function RepayForm({ loanId, max, onDone }: { loanId: number; max: number; onDon
             />
           </Field>
         </div>
-        <Button type="submit" loading={busy}>
+        <Button type="submit" loading={busy} disabled={shortfall}>
           Repay
         </Button>
         <Button type="button" variant="ghost" onClick={() => setAmount(String(max))}>
           Pay full
         </Button>
       </form>
+      {shortfall && (
+        <p className="mt-2 text-xs font-medium text-amber-600 dark:text-amber-400">
+          That is more than your savings balance. Add money to your savings, or enter a smaller amount.
+        </p>
+      )}
       {error && (
         <div className="mt-3">
           <Alert tone="error">{error}</Alert>
