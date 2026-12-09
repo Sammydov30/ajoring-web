@@ -166,6 +166,14 @@ function ProfileBody() {
           <p className="mt-1 text-sm text-muted">
             {profile ? "Your know-your-customer details." : "Set up your profile to begin verification."}
           </p>
+          {profile && (
+            <p className="tabular mt-1 text-xs text-muted">
+              Member no. <span className="font-semibold text-fg">{profile.memberNo}</span> · Reference{" "}
+              <span className="select-all font-semibold text-fg" title={profile.publicId}>
+                {profile.publicId}
+              </span>
+            </p>
+          )}
         </div>
         {profile && <Badge value={profile.kycStatus} />}
       </div>
