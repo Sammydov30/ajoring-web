@@ -187,12 +187,12 @@ export const membersApi = {
 };
 
 export const kycApi = {
-  list: (accessToken: string, memberId: number) =>
+  list: (accessToken: string, memberId: string) =>
     request<KycDocumentResponse[]>(`/members/${memberId}/kyc-documents`, { accessToken }),
 
   upload: async (
     accessToken: string,
-    memberId: number,
+    memberId: string,
     type: KycDocumentType,
     file: File,
   ): Promise<KycDocumentResponse> => {
@@ -217,7 +217,7 @@ export const kycApi = {
   },
 
   /** Download a document's bytes (authenticated) as a Blob for the browser to open/save. */
-  download: async (accessToken: string, memberId: number, documentId: number): Promise<Blob> => {
+  download: async (accessToken: string, memberId: string, documentId: number): Promise<Blob> => {
     let response: Response;
     try {
       response = await fetch(
@@ -253,6 +253,7 @@ export const OPENABLE_ACCOUNT_TYPES = ["SAVINGS", "SHARES"] as const;
 
 export interface AccountResponse {
   id: number;
+  publicId: string;
   accountNo: string;
   type: AccountType;
   currency: string;
@@ -313,10 +314,10 @@ export const accountsApi = {
   open: (accessToken: string, type: (typeof OPENABLE_ACCOUNT_TYPES)[number]) =>
     request<AccountResponse>("/accounts", { method: "POST", accessToken, body: { type } }),
 
-  get: (accessToken: string, id: number) =>
+  get: (accessToken: string, id: string) =>
     request<AccountResponse>(`/accounts/${id}`, { accessToken }),
 
-  statement: (accessToken: string, id: number, page = 0, size = 20) =>
+  statement: (accessToken: string, id: string, page = 0, size = 20) =>
     request<PageResponse<StatementLine>>(`/accounts/${id}/statement?page=${page}&size=${size}`, {
       accessToken,
     }),
@@ -326,7 +327,7 @@ export const accountsApi = {
       accessToken,
     }),
 
-  transfer: (accessToken: string, id: number, input: TransferInput, idempotencyKey: string) =>
+  transfer: (accessToken: string, id: string, input: TransferInput, idempotencyKey: string) =>
     request<TransactionReceipt>(`/accounts/${id}/transfer`, {
       method: "POST",
       accessToken,
@@ -389,16 +390,16 @@ export const loansApi = {
   listMine: (accessToken: string, page = 0, size = 50) =>
     request<PageResponse<LoanResponse>>(`/loans?page=${page}&size=${size}`, { accessToken }),
 
-  get: (accessToken: string, id: number) =>
+  get: (accessToken: string, id: string) =>
     request<LoanResponse>(`/loans/${id}`, { accessToken }),
 
   apply: (accessToken: string, input: ApplyLoanInput) =>
     request<LoanResponse>("/loans", { method: "POST", accessToken, body: input }),
 
-  cancel: (accessToken: string, id: number) =>
+  cancel: (accessToken: string, id: string) =>
     request<LoanResponse>(`/loans/${id}/cancel`, { method: "POST", accessToken }),
 
-  repay: (accessToken: string, id: number, amount: number, idempotencyKey: string) =>
+  repay: (accessToken: string, id: string, amount: number, idempotencyKey: string) =>
     request<LoanResponse>(`/loans/${id}/repay`, {
       method: "POST",
       accessToken,
@@ -429,7 +430,7 @@ export interface WithdrawalResponse {
 }
 
 export interface CreateWithdrawalInput {
-  accountId: number;
+  accountPublicId: string;
   amount: number;
   narration?: string | null;
 }
@@ -484,11 +485,11 @@ export interface FundingResponse {
 export const fundingApi = {
   flags: (accessToken: string) => request<SettingFlags>("/settings/flags", { accessToken }),
 
-  initialize: (accessToken: string, accountId: number, amount: number) =>
+  initialize: (accessToken: string, accountPublicId: string, amount: number) =>
     request<FundingInitResponse>("/payments/fund", {
       method: "POST",
       accessToken,
-      body: { accountId, amount },
+      body: { accountPublicId, amount },
     }),
 
   listMine: (accessToken: string, page = 0, size = 50) =>

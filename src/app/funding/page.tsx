@@ -116,7 +116,7 @@ function FundingBody() {
 
 function FundForm({ accounts }: { accounts: AccountResponse[] }) {
   const { authFetch } = useAuth();
-  const [accountId, setAccountId] = useState<number>(accounts[0].id);
+  const [accountId, setAccountId] = useState<string>(accounts[0].publicId);
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -143,9 +143,9 @@ function FundForm({ accounts }: { accounts: AccountResponse[] }) {
       </div>
       <form onSubmit={submit} className="mt-4 grid gap-4 sm:grid-cols-2">
         <Field label="To account" htmlFor="fund-acct">
-          <Select id="fund-acct" value={accountId} onChange={(e) => setAccountId(Number(e.target.value))}>
+          <Select id="fund-acct" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
             {accounts.map((a) => (
-              <option key={a.id} value={a.id}>
+              <option key={a.id} value={a.publicId}>
                 {a.type.charAt(0) + a.type.slice(1).toLowerCase()} · {fmtNo(a.accountNo)}
               </option>
             ))}

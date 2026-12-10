@@ -124,7 +124,7 @@ function RequestForm({
   onDone: () => Promise<void>;
 }) {
   const { authFetch } = useAuth();
-  const [accountId, setAccountId] = useState<number>(accounts[0].id);
+  const [accountId, setAccountId] = useState<string>(accounts[0].publicId);
   const [amount, setAmount] = useState("");
   const [narration, setNarration] = useState("");
   const [busy, setBusy] = useState(false);
@@ -142,7 +142,7 @@ function RequestForm({
       const r = await authFetch((t) =>
         withdrawalsApi.request(
           t,
-          { accountId, amount: Number(amount), narration: narration.trim() || null },
+          { accountPublicId: accountId, amount: Number(amount), narration: narration.trim() || null },
           idemRef.current as string,
         ),
       );
@@ -173,10 +173,10 @@ function RequestForm({
           <Select
             id="wd-acct"
             value={accountId}
-            onChange={(e) => setAccountId(Number(e.target.value))}
+            onChange={(e) => setAccountId(e.target.value)}
           >
             {accounts.map((a) => (
-              <option key={a.id} value={a.id}>
+              <option key={a.id} value={a.publicId}>
                 {a.type.charAt(0) + a.type.slice(1).toLowerCase()} · {fmtNo(a.accountNo)} ({naira(a.balance)})
               </option>
             ))}

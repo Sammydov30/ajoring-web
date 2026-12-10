@@ -278,13 +278,13 @@ function AccountDetail({
   const canSend = account.type !== "LOAN" && account.status === "ACTIVE";
   return (
     <div className="space-y-4">
-      {canSend && <TransferForm fromId={account.id} onDone={onTransferDone} />}
-      <Statement accountId={account.id} />
+      {canSend && <TransferForm fromId={account.publicId} onDone={onTransferDone} />}
+      <Statement accountId={account.publicId} />
     </div>
   );
 }
 
-function TransferForm({ fromId, onDone }: { fromId: number; onDone: () => Promise<void> }) {
+function TransferForm({ fromId, onDone }: { fromId: string; onDone: () => Promise<void> }) {
   const { authFetch } = useAuth();
   const [toAccountNo, setToAccountNo] = useState("");
   const [amount, setAmount] = useState("");
@@ -389,7 +389,7 @@ function TransferForm({ fromId, onDone }: { fromId: number; onDone: () => Promis
 
 const PAGE_SIZE = 10;
 
-function Statement({ accountId }: { accountId: number }) {
+function Statement({ accountId }: { accountId: string }) {
   const { authFetch } = useAuth();
   const [lines, setLines] = useState<StatementLine[]>([]);
   const [page, setPage] = useState(0);

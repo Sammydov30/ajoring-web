@@ -260,12 +260,12 @@ function LoanRow({
           <p className="tabular text-base font-bold text-fg">{naira(loan.totalOutstanding)}</p>
         </div>
       </button>
-      {expanded && <LoanDetail loanId={loan.id} onChanged={onChanged} />}
+      {expanded && <LoanDetail loanId={loan.publicId} onChanged={onChanged} />}
     </Card>
   );
 }
 
-function LoanDetail({ loanId, onChanged }: { loanId: number; onChanged: () => Promise<void> }) {
+function LoanDetail({ loanId, onChanged }: { loanId: string; onChanged: () => Promise<void> }) {
   const { authFetch } = useAuth();
   const [loan, setLoan] = useState<LoanResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -340,13 +340,13 @@ function LoanDetail({ loanId, onChanged }: { loanId: number; onChanged: () => Pr
 
       {loan.schedule.length > 0 && <Schedule loan={loan} />}
 
-      {loan.status === "DISBURSED" && <RepayForm loanId={loan.id} max={loan.totalOutstanding} onDone={afterChange} />}
+      {loan.status === "DISBURSED" && <RepayForm loanId={loan.publicId} max={loan.totalOutstanding} onDone={afterChange} />}
 
       {loan.status === "APPLIED" && (
         <Button
           variant="danger"
           onClick={async () => {
-            await authFetch((t) => loansApi.cancel(t, loan.id));
+            await authFetch((t) => loansApi.cancel(t, loan.publicId));
             await afterChange();
           }}
         >
@@ -403,7 +403,7 @@ function Schedule({ loan }: { loan: LoanResponse }) {
   );
 }
 
-function RepayForm({ loanId, max, onDone }: { loanId: number; max: number; onDone: () => Promise<void> }) {
+function RepayForm({ loanId, max, onDone }: { loanId: string; max: number; onDone: () => Promise<void> }) {
   const { authFetch } = useAuth();
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
